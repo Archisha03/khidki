@@ -36,6 +36,8 @@ button:disabled { opacity: .6; cursor: default; }
 .hero { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: clamp(24px, 5vw, 56px); align-items: center; padding: 20px 0 40px; }
 .where { margin: 0 0 6px; color: var(--muted); }
 .duration { font-size: 1.5rem; margin: 6px 0 12px; }
+.range { margin: 0 0 12px; font-weight: 600; }
+.range:empty { display: none; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 #explanation { margin-top: 18px; padding: 14px 18px; background: var(--surface); border-radius: 6px; }
 #explainText { margin: 0 0 6px; }

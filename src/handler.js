@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { explain } from './explain.js';
 import { getForecast, searchPlaces } from './forecast.js';
-import { DEFAULT_ROOM, STEP_MIN, morningHabit, plan, pmBand, resample, simulate } from './model.js';
+import { DEFAULT_ROOM, STEP_MIN, flexibility, morningHabit, plan, pmBand, resample, simulate } from './model.js';
 
 const FILES = {
   '/': ['index.html', 'text/html; charset=utf-8'],
@@ -66,9 +66,12 @@ export async function buildPlan(q, nowMs = Date.now()) {
 
   return {
     originMs, offset, room,
-    airings: airings.map((a) => {
+    airings: airings.map((a, i) => {
+      const { from, to } = flexibility(room, outdoor, airings, i);
       const pm = mean([a], 'pm');
-      return { start: outdoor[a.start].min, minutes: a.len * STEP_MIN, pm: round(pm), band: pmBand(pm), temp: round(mean([a], 'temp')) };
+      return {
+        start: outdoor[a.start].min, from: outdoor[from].min, to: outdoor[to].min, minutes: a.len * STEP_MIN, pm: round(pm), band: pmBand(pm), temp: round(mean([a], 'temp')),
+      };
     }),
     stats: { plan: stat(runs.plan, airings), shut: stat(runs.shut, []), habit: stat(runs.habit, morningHabit(outdoor)) },
     outdoor: outdoor.filter((_, i) => i % 3 === 0).map((o) => ({ min: o.min, pm: round(o.pm), band: pmBand(o.pm), temp: round(o.temp) })),

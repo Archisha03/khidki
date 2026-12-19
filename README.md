@@ -13,8 +13,9 @@ In a north Indian winter, a shut room gets stuffy and an open window lets in smo
 1. Fetch hourly PM2.5, temperature, wind and rain from Open-Meteo.
 2. Simulate CO₂ and PM2.5 in your room every 5 minutes for 24 hours. Airflow through the window uses the de Gids and Phaff single-sided ventilation formula, so wind, cold and window size all matter.
 3. Search start times (every 15 minutes, 7 am to 10 pm, no rain) and durations (5 to 30 minutes). Keep adding the best opening while it clearly improves the balance of smoke, stuffiness and cold.
-4. Compare the plan with opening from 7 to 8 am and with staying shut.
-5. On request, Amazon Bedrock explains the plan in English or Hindi. It only sees the computed numbers and never picks the times.
+4. Work out how much earlier or later you can start with nearly the same result.
+5. Compare the plan with opening from 7 to 8 am and with staying shut.
+6. On request, Amazon Bedrock explains the plan in English or Hindi. It only sees the computed numbers and never picks the times. A reply containing a number that is not in the plan is rejected and retried.
 
 ## AWS
 
@@ -45,6 +46,21 @@ sam deploy --stack-name khidki --region ap-south-1 --resolve-s3 --capabilities C
 ```
 
 The `Url` output is the site. Remove everything with `sam delete --stack-name khidki --region ap-south-1`.
+
+## Stress test
+
+We have not checked Khidki against real measurements, so we do not claim an accuracy figure. Instead, `node scripts/stress.js` tests how much the advice depends on our assumptions. It uses saved forecasts for 20 December 2026 in eight cities, makes the assumptions wrong at random, and runs 300 trials per city for each row.
+
+| What we got wrong | Best time moves 1 h or less | 2 h or less | Plan still scores better than opening 7 to 8 am | Better than staying shut |
+|---|---|---|---|---|
+| Room (leakage, airflow, deposition, breathing) | 79% | 95% | 100% | 99% |
+| Weights for smoke, stuffiness and cold | 90% | 98% | 100% | 95% |
+| Forecast | 54% | 76% | 100% | 99% |
+| All three | 48% | 70% | 98% | 90% |
+
+- "Scores better" uses our own score for smoke, stuffiness and cold. The plan is built to do well on that score, and it usually opens the window for longer than an hour.
+- With all three wrong, the plan let in cleaner air than opening from 7 to 8 am in 78% of trials. That ranged from 100% in Jaipur to 51% in Chandigarh and 30% in Mumbai.
+- The error sizes are our choice: up to 2x either way for most assumptions, and about 30% daily bias plus 30% hourly drift for PM2.5. Real forecast errors may be larger.
 
 ## Limits
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { handler } from '../src/handler.js';
-import { facts } from '../src/explain.js';
+import { facts, onlyKnownNumbers } from '../src/explain.js';
 
 // Local midnight today in IST, so the plan always starts inside the fixture.
 const IST = 19800;
@@ -30,6 +30,7 @@ test('GET /api/plan returns a complete plan', async (t) => {
   assert.equal(data.indoor.length, 96);
   assert.ok(data.stats.plan.co2 < data.stats.shut.co2);
   assert.ok(data.stats.plan.airLetIn < data.stats.habit.airLetIn);
+  for (const a of data.airings) assert.ok(a.from <= a.start && a.start <= a.to);
   assert.equal(facts(data).airings.length, data.airings.length);
 });
 
@@ -43,4 +44,11 @@ test('bad input is rejected', async () => {
   assert.equal((await call('/api/plan', {})).statusCode, 400);
   assert.equal((await call('/api/plan', { lat: '28', lon: '77', area: '0' })).statusCode, 400);
   assert.equal((await call('/nope', {})).statusCode, 404);
+});
+
+test('explanations with invented numbers are rejected', () => {
+  const input = '{"at":"tomorrow 1:45 pm","minutes":30,"outdoorPm25":61,"co2":2280}';
+  assert.ok(onlyKnownNumbers('Open at 1:45 pm for 30 minutes, when PM2.5 is 61. CO2 averages 2,280.', input, 1));
+  assert.ok(onlyKnownNumbers('कल १:४५ बजे ३० मिनट खोलें।', input, 1));
+  assert.ok(!onlyKnownNumbers('Open at 1:45 pm for 40 minutes.', input, 1));
 });

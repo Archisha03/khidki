@@ -73,6 +73,7 @@ function render() {
     $('headline').textContent = t(status);
     $('duration').textContent = '';
     $('why').textContent = '';
+    $('range').textContent = '';
     $('pane').classList.remove('open');
     return;
   }
@@ -93,6 +94,7 @@ function renderVerdict() {
     $('headline').textContent = t('keepShut');
     $('duration').textContent = '';
     $('why').textContent = t('keepShutWhy');
+    $('range').textContent = '';
     return;
   }
   $('headline').textContent = due
@@ -100,7 +102,10 @@ function renderVerdict() {
     : t('openAt', { day: day(next.start), time: clock(next.start) });
   $('duration').textContent = t('forMin', { n: next.minutes });
   $('why').textContent = t(due ? 'why' : 'whyBest', { pm: next.pm, band: band(next.band), worst: worst.pm, worstTime: clock(worst.min) });
+  $('range').textContent = rangeText(next);
 }
+
+const rangeText = (a) => (a.to - a.from >= 30 ? t('range', { from: clock(a.from), to: clock(a.to) }) : '');
 
 function renderPlan() {
   $('planSection').hidden = !data.airings.length;

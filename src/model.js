@@ -8,9 +8,6 @@ export const STEP_MIN = 5;
 export const STEPS = (24 * 60) / STEP_MIN;
 
 const OUTDOOR_CO2 = 420; // ppm
-const CO2_PER_PERSON = 0.018; // m3/h, seated adult
-const DEPOSITION = 0.39; // 1/h
-const LEAKAGE_ACH = 0.35; // closed, reasonably tight room
 const CEILING = 2.8; // m
 const WINDOW_HEIGHT = 1.0; // m
 const INDOOR_TEMP = 20; // C, used for buoyancy and the cold penalty
@@ -18,6 +15,17 @@ const DURATIONS = [5, 10, 15, 20, 30];
 const MAX_AIRINGS = 4;
 const MIN_GAP_MIN = 90;
 const MIN_GAIN = 0.15; // an extra airing must be worth the bother
+
+// Values we assume rather than know. room.assume overrides them (see scripts/stress.js).
+export const ASSUMPTIONS = {
+  co2PerPerson: 0.018, // m3/h, seated adult
+  deposition: 0.39, // 1/h
+  leakage: 0.35, // air changes per hour, closed and reasonably tight room
+  airflow: 1, // multiplier on the window airflow formula
+  smokeWeight: 2,
+  stuffyWeight: 3,
+  coldWeight: 0.05,
+};
 
 export const DEFAULT_ROOM = { area: 12, people: 2, window: 0.6, purifier: 0, sensitive: false };
 
@@ -70,20 +78,21 @@ const relax = (c, source, loss, h) => {
  */
 export function simulate(room, outdoor, airings = [], trace = false) {
   const volume = room.area * CEILING;
+  const k = { ...ASSUMPTIONS, ...room.assume };
   const h = STEP_MIN / 60;
   const open = new Uint8Array(outdoor.length);
   for (const a of airings) open.fill(1, a.start, a.start + a.len);
 
-  const closedLoss = LEAKAGE_ACH + DEPOSITION + room.purifier / volume;
-  let pm = (LEAKAGE_ACH * outdoor[0].pm) / closedLoss;
+  const closedLoss = k.leakage + k.deposition + room.purifier / volume;
+  let pm = (k.leakage * outdoor[0].pm) / closedLoss;
   let co2 = 1000;
   let pmSum = 0, co2Sum = 0, stuffy = 0, cold = 0, peak = co2;
   const series = trace ? [] : null;
 
   outdoor.forEach((o, i) => {
-    const ach = LEAKAGE_ACH + (open[i] ? openAch(room, o.temp, o.wind) : 0);
-    pm = relax(pm, ach * o.pm, ach + DEPOSITION + room.purifier / volume, h);
-    co2 = relax(co2, ach * OUTDOOR_CO2 + (room.people * CO2_PER_PERSON * 1e6) / volume, ach, h);
+    const ach = k.leakage + (open[i] ? k.airflow * openAch(room, o.temp, o.wind) : 0);
+    pm = relax(pm, ach * o.pm, ach + k.deposition + room.purifier / volume, h);
+    co2 = relax(co2, ach * OUTDOOR_CO2 + (room.people * k.co2PerPerson * 1e6) / volume, ach, h);
     pmSum += pm;
     co2Sum += co2;
     if (co2 > peak) peak = co2;
@@ -94,7 +103,7 @@ export function simulate(room, outdoor, airings = [], trace = false) {
 
   const n = outdoor.length;
   return {
-    cost: (pmSum / n / 15) * (room.sensitive ? 3 : 2) + (stuffy / n) * 3 + cold * 0.05,
+    cost: (pmSum / n / 15) * k.smokeWeight * (room.sensitive ? 1.5 : 1) + (stuffy / n) * k.stuffyWeight + cold * k.coldWeight,
     pmMean: pmSum / n,
     co2Mean: co2Sum / n,
     co2Peak: peak,
@@ -102,13 +111,15 @@ export function simulate(room, outdoor, airings = [], trace = false) {
   };
 }
 
+const isUsable = (o) => {
+  const hour = Math.floor(o.min / 60) % 24;
+  return hour >= 7 && hour < 22 && o.rain < 0.5;
+};
+
 /** Greedy search: keep adding the single best airing while it is worth getting up for. */
 export function plan(room, outdoor) {
   const gap = MIN_GAP_MIN / STEP_MIN;
-  const usable = outdoor.map((o) => {
-    const hour = Math.floor(o.min / 60) % 24;
-    return hour >= 7 && hour < 22 && o.rain < 0.5;
-  });
+  const usable = outdoor.map(isUsable);
   const airings = [];
   let best = simulate(room, outdoor).cost;
 
@@ -130,6 +141,24 @@ export function plan(room, outdoor) {
     best = pick.cost;
   }
   return airings.sort((a, b) => a.start - b.start);
+}
+
+/** How far one airing can start earlier or later, in steps, with the plan staying nearly as good. */
+export function flexibility(room, outdoor, airings, index) {
+  const { start, len } = airings[index];
+  const gap = MIN_GAP_MIN / STEP_MIN;
+  const limit = simulate(room, outdoor, airings).cost + MIN_GAIN;
+  const others = airings.filter((_, i) => i !== index);
+  const works = (s) => s >= 0 && s + len <= outdoor.length
+    && outdoor.slice(s, s + len).every(isUsable)
+    && others.every((a) => s >= a.start + a.len + gap || a.start >= s + len + gap)
+    && simulate(room, outdoor, [...others, { start: s, len }]).cost <= limit;
+  const quarter = 15 / STEP_MIN;
+  let from = start;
+  let to = start;
+  while (works(from - quarter)) from -= quarter;
+  while (works(to + quarter)) to += quarter;
+  return { from, to };
 }
 
 /** The common habit we compare against: windows open 7-8 am. */
