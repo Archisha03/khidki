@@ -88,3 +88,4 @@ We have not checked Khidki against real measurements, so we do not claim an accu
 - Window airflow: de Gids and Phaff, 1982. PM2.5 deposition rate: Özkaynak et al., 1996. PM2.5 bands: CPCB.
 - Font: Mukta by Ek Type (OFL).
 - AI coding tool used: Claude Code.
+- The video intro was animated with Claude Code, following the [explainer-engaging](https://github.com/Barty-Bart/motion-graphics) skill by Barty-Bart (MIT).

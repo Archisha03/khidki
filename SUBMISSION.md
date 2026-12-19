@@ -12,20 +12,28 @@
 
 **How far to trust it.** We have not validated it against sensors. We stress-tested it in eight cities: with the room, weights and forecast all wrong at once, the best time stayed within two hours in 70% of trials. The page shows a range of start times where there is one.
 
-**AI tools used.** Claude Code for coding and drafting. Amazon Nova Lite inside the app.
+**AI tools used.** Claude Code for coding, drafting, recording and editing the demo video. Amazon Nova Lite inside the app.
 
-## Video script (about 2:20)
+**Credits.** The video intro was animated with Claude Code, following the [explainer-engaging](https://github.com/Barty-Bart/motion-graphics) skill by Barty-Bart (MIT). Forecasts are from Open-Meteo and CAMS; the README lists every source.
 
-The rules say a feature the video does not show does not count. Show the live AWS URL in the address bar, and keep every row below.
+## Video script (2:29)
 
-| Time | Show | Say |
+The times match the rough cut. The numbers are from the clips recorded on 19 December, so read them as written.
+
+| Time | On screen | Say |
 |---|---|---|
-| 0:00 | Your own window, shut | "It's a December morning. This room has been shut all night, so most of us open the window now. But the street is full of smoke. When should I open it?" |
-| 0:15 | Khidki with your city loaded | "Khidki answers that. Tomorrow, this time, this many minutes." Read out the headline and the range below it. |
-| 0:30 | Press Play the day (about 16 seconds), then drag to 8:30 pm and tap the window | "This is my next 24 hours. The window opens when Khidki says to. If I try the evening instead, it tells me how much smokier the air is." |
-| 0:55 | PM2.5 and CO₂ charts | "Here is the smoke forecast, and Khidki simulates my room. Orange is the window always shut. Blue is the plan." |
-| 1:10 | Change people and window size, tick the asthma box | "The plan changes with the room and who lives in it." |
-| 1:20 | Comparison table | "Against opening from 7 to 8, the air I let in is cleaner and the room is fresher. These are estimates. I stress-tested them, and the README shows the results." |
-| 1:35 | Press Add to calendar, switch to Hindi, press the explain button | "Amazon Nova on Bedrock explains it in Hindi. It explains the plan; it doesn't choose it." |
-| 1:50 | AWS console: CloudFormation stack, Lambda, DynamoDB items | "It runs on Lambda and API Gateway, with DynamoDB caching forecasts. One SAM template deploys it all." |
-| 2:10 | Open your window at the planned time | "Khidki. Open it at the right time." |
+| 0:00 | Animated intro | "Shut the window all night, and the room gets stuffy. Open it in the morning, and smoke comes in." |
+| 0:07 |  | "So when should you open it? This is Khidki." |
+| 0:12 | The recommendation | "I tell it my city and my room. For Delhi, it says tomorrow at 1:45 pm, for 30 minutes, when the air is cleanest." |
+| 0:26 | Play the day, then test 8:30 pm | "This is the next 24 hours. The sky and smoke follow the forecast, and the window opens whenever Khidki says to." |
+| 0:44 |  | "If I try 8:30 in the evening instead, it shows me PM2.5 of 185, against 61 at the best time." |
+| 0:55 | The two charts | "Here is the smoke forecast, and here is my room. Orange is the window always shut." |
+| 1:03 |  | "Blue is the plan, with carbon dioxide dropping at every opening." |
+| 1:12 | Changing the room | "Every room is different. With four people, a smaller window, or someone with asthma at home, the plan changes." |
+| 1:28 | The comparison table | "Compared with opening from 7 to 8 am, the air I let in is cleaner, and the room is fresher. These are estimates, not measurements." |
+| 1:43 | Calendar, AI, Hindi | "I can add the times to my calendar." |
+| 1:46 |  | "Amazon Nova, on Bedrock, explains the plan in English or Hindi." |
+| 1:55 |  | "It only rewords Khidki's numbers. It never picks the times." |
+| 2:05 | AWS console | "It all runs on AWS. API Gateway and Lambda serve the site and run the model." |
+| 2:13 |  | "DynamoDB caches the forecasts. One SAM template deploys everything." |
+| 2:25 | Ending | "Khidki. Open your window at the right time." |
