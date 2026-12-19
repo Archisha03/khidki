@@ -1,6 +1,7 @@
 export const TEXT = {
   en: {
     title: 'Khidki: when to open your window this winter',
+    lead: 'Stuffy room, smoky street? Enter your city and room to find the best time to air it out.',
     place: 'Your city', search: 'Search a city', locate: 'Use my location', here: 'Your location',
     noPlaces: 'No city found. Check the spelling.',
     area: 'Floor area (m²)', people: 'People in the room', window: 'Window opening',
@@ -32,6 +33,7 @@ export const TEXT = {
   },
   hi: {
     title: 'खिड़की: इस सर्दी में खिड़की कब खोलें',
+    lead: 'कमरे में घुटन, बाहर धुआँ? अपना शहर और कमरा बताएँ, और जानें खिड़की खोलने का सबसे अच्छा समय।',
     place: 'आपका शहर', search: 'शहर खोजें', locate: 'मेरी लोकेशन लें', here: 'आपकी लोकेशन',
     noPlaces: 'शहर नहीं मिला। अंग्रेज़ी में नाम लिखकर देखें।',
     area: 'फ़र्श का क्षेत्रफल (m²)', people: 'कमरे में लोग', window: 'खिड़की का आकार',

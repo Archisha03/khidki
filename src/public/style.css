@@ -33,6 +33,7 @@ button.link { border: 0; background: none; padding: 0; text-decoration: underlin
 button:disabled { opacity: .6; cursor: default; }
 :focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
 
+.lead { max-width: none; margin: 4px 0 14px; font-size: 1.15rem; }
 .hero { display: grid; grid-template-columns: minmax(220px, 320px) 1fr; gap: clamp(24px, 5vw, 56px); align-items: center; padding: 20px 0 40px; }
 .where { margin: 0 0 6px; color: var(--muted); }
 .duration { font-size: 1.5rem; margin: 6px 0 12px; }

@@ -2,7 +2,13 @@
 
 **Khidki tells you when to open your window in winter.** Enter your city and room. It gives you the times in the next 24 hours when opening the window lets in the least smoke and cold, and how long to keep it open.
 
+![Khidki recommending a time to open the window in Delhi](docs/screenshot.png)
+
 Built for Winter Hacks (Bharat Builds Tour), December 2026.
+
+## Who it is for
+
+A parent in Delhi, on a December morning. The room has been shut all night and smells stale, so they open the window at 7 am as usual. Khidki tells them whether to wait, until when, and for how long.
 
 ## The problem
 
