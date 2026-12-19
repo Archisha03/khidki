@@ -1,0 +1,9 @@
+{
+  "name": "khidki",
+  "version": "1.0.0",
+  "description": "Tells you when to open your window in winter: least smoke, least cold, fresh enough air.",
+  "type": "module",
+  "private": true,
+  "scripts": { "start": "node scripts/local.js", "test": "node --test" },
+  "engines": { "node": ">=22" }
+}

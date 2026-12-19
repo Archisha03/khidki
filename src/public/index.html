@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khidki: when to open your window this winter</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23173a5e' d='M1 1h14v14H1z'/%3E%3Cpath fill='%23f2a600' d='M3 3h4v10H3zm6 0h4v10H9z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+  <p class="brand"><b>Khidki</b> <span lang="hi">खिड़की</span></p>
+  <button id="lang" type="button" lang="hi">हिंदी</button>
+</header>
+<main>
+  <section class="hero">
+    <div class="pane" id="pane" aria-hidden="true">
+      <div class="sky"><i class="sun"></i><i class="haze"></i><i class="roofs"></i></div>
+      <div class="shutter left"></div><div class="shutter right"></div>
+    </div>
+    <div>
+      <div aria-live="polite">
+        <p class="where" id="where"></p>
+        <h1 id="headline"></h1>
+        <p id="duration" class="duration"></p>
+        <p id="why"></p>
+      </div>
+      <div class="actions">
+        <button id="calendar" class="primary" type="button" data-t="calendar" hidden></button>
+        <button id="explain" type="button" data-t="explain" hidden></button>
+        <button id="retry" class="primary" type="button" data-t="retry" hidden></button>
+      </div>
+      <div id="explanation" aria-live="polite" hidden><p id="explainText"></p><small id="explainNote" data-t="explainNote"></small></div>
+    </div>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <div class="field city">
+      <label for="city" data-t="place"></label>
+      <input id="city" type="text" role="combobox" aria-expanded="false" aria-controls="places" aria-autocomplete="list">
+      <ul id="places" role="listbox" hidden></ul>
+      <button id="locate" type="button" class="link" data-t="locate"></button>
+      <p id="cityMsg" class="msg" role="status"></p>
+    </div>
+    <div class="field"><label for="area" data-t="area"></label><input id="area" type="number" min="4" max="100" step="1" required></div>
+    <div class="field"><label for="people" data-t="people"></label><input id="people" type="number" min="1" max="12" step="1" required></div>
+    <div class="field wide"><label for="window" data-t="window"></label>
+      <select id="window"><option value="0.3" data-t="small"></option><option value="0.6" data-t="medium"></option><option value="1.2" data-t="large"></option></select></div>
+    <div class="checks">
+      <label><input id="purifier" type="checkbox"> <span data-t="purifier"></span></label>
+      <label><input id="sensitive" type="checkbox"> <span data-t="sensitive"></span></label>
+    </div>
+  </form>
+
+  <div id="results" hidden>
+    <section id="planSection"><h2 data-t="plan"></h2><ol id="airings"></ol></section>
+    <section><h2 data-t="pmChart"></h2><div class="chart" id="pmChart"></div></section>
+    <section>
+      <h2 data-t="co2Chart"></h2>
+      <div class="chart" id="co2Chart"></div>
+      <details><summary data-t="table"></summary><div class="scroll"><table id="hourly"></table></div></details>
+    </section>
+    <section>
+      <h2 data-t="compare"></h2>
+      <div class="scroll"><table id="compare"></table></div>
+      <p class="note" data-t="modelled"></p>
+    </section>
+  </div>
+  <p class="fire" data-t="fire"></p>
+</main>
+<footer><p data-t="sources"></p></footer>
+</body>
+</html>
