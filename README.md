@@ -4,6 +4,8 @@
 
 ![Khidki recommending a time to open the window in Delhi](docs/screenshot.png)
 
+**Live site: https://u4k0l04bqe.execute-api.ap-south-1.amazonaws.com/**
+
 Built for Winter Hacks (Bharat Builds Tour), December 2026.
 
 ## Who it is for
@@ -25,7 +27,7 @@ In a north Indian winter, a shut room gets stuffy and an open window lets in smo
 3. Search start times (every 15 minutes, 7 am to 10 pm, no rain) and durations (5 to 30 minutes). Keep adding the best opening while it clearly improves the balance of smoke, stuffiness and cold.
 4. Work out how much earlier or later you can start with nearly the same result.
 5. Compare the plan with opening from 7 to 8 am and with staying shut.
-6. On request, Amazon Bedrock explains the plan in English or Hindi. It only sees the computed numbers and never picks the times. A reply containing a number that is not in the plan is rejected and retried.
+6. On request, Amazon Bedrock explains the plan in English or Hindi. It only sees the computed numbers and never picks the times. It only rewords facts Khidki has already worked out. A reply with a number that is not in those facts, or without the recommended time, is rejected. If no reply passes, Khidki shows its own wording.
 
 ## AWS
 

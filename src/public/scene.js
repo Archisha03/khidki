@@ -81,7 +81,7 @@ export function createScene(pane) {
   }
 
   function loop(now) {
-    draw(Math.min(0.05, (now - last) / 1000));
+    draw(Math.max(0, Math.min(0.05, (now - last) / 1000)));
     last = now;
     frame = requestAnimationFrame(loop);
   }

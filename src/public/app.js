@@ -196,7 +196,8 @@ function play() {
   sim.tapped = null;
   let last = performance.now();
   const tick = (now) => {
-    const dt = Math.min(0.1, (now - last) / 1000);
+    // The first frame can be stamped earlier than performance.now(), so never step backwards.
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     // Slow down while the window is open, so each opening can be seen.
     const speed = airingAt(data.outdoor[0].min + sim.pos * 15) ? 1.4 : 8;
@@ -399,16 +400,16 @@ async function explainPlan() {
   $('explainNote').hidden = true;
   $('explain').disabled = true;
   $('explainText').textContent = t('explaining');
-  let text;
+  let reply;
   try {
     const res = await fetch(`/api/explain?${params()}&lang=${lang}`);
     if (!res.ok) throw new Error(res.status);
-    text = (await res.json()).text;
+    reply = await res.json();
   } catch { /* shown as unavailable below */ }
   if (id !== request || lang !== state.lang) return;
   $('explain').disabled = false;
-  $('explainText').textContent = text ?? t('explainFailed');
-  $('explainNote').hidden = !text;
+  $('explainText').textContent = reply?.text ?? t('explainFailed');
+  $('explainNote').hidden = reply?.source !== 'bedrock';
 }
 
 // City search

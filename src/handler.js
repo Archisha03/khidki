@@ -98,7 +98,7 @@ export async function handler(event) {
     if (path === '/api/explain') {
       if (!process.env.MODEL_ID) return json(503, { error: 'explain_unavailable' });
       const lang = q.lang === 'hi' ? 'hi' : 'en';
-      return json(200, { text: await explain(await buildPlan(q), lang), lang });
+      return json(200, { ...(await explain(await buildPlan(q), lang)), lang });
     }
     return json(404, { error: 'not_found' });
   } catch (err) {
