@@ -1,3 +1,4 @@
+import { createScene } from './scene.js';
 import { TEXT } from './text.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,6 +12,9 @@ const state = { ...DEFAULTS, ...saved };
 let data = null;
 let status = 'loading';
 let request = 0;
+const sim = { pos: 0, playing: false, tapped: null, frame: 0 }; // pos counts 15-minute steps
+let markers = []; // one function per chart, moves its time marker
+let drawLines = false; // animate the chart lines once per new plan
 
 const save = () => { try { localStorage.setItem('khidki', JSON.stringify(state)); } catch { /* private mode */ } };
 const t = (key, vars = {}) => TEXT[state.lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
@@ -37,6 +41,7 @@ function params() {
 
 async function load() {
   const id = ++request;
+  pause();
   status = 'loading';
   render();
   let next;
@@ -46,7 +51,13 @@ async function load() {
     next = await res.json();
   } catch { /* shown as failed below */ }
   if (id !== request) return;
-  if (next) data = next;
+  if (next) {
+    data = next;
+    drawLines = true;
+    const best = cleanestAiring();
+    sim.pos = best ? Math.round((best.start - data.outdoor[0].min) / 15) : 0;
+    sim.tapped = null;
+  }
   status = next ? 'ready' : 'failed';
   render();
 }
@@ -55,6 +66,7 @@ function render() {
   document.documentElement.lang = state.lang;
   document.title = t('title');
   document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = t(n.dataset.t); });
+  document.querySelectorAll('[data-label]').forEach((n) => n.setAttribute('aria-label', t(n.dataset.label)));
   $('lang').textContent = state.lang === 'en' ? 'हिंदी' : 'English';
   $('lang').lang = state.lang === 'en' ? 'hi' : 'en';
   $('city').placeholder = t('search');
@@ -66,6 +78,8 @@ function render() {
   $('results').classList.toggle('busy', !ready);
   $('results').hidden = !data || status === 'failed';
   $('explanation').hidden = true;
+  $('player').hidden = !ready;
+  $('pane').disabled = !ready;
   $('explain').hidden = !ready || !data.canExplain;
   $('explain').disabled = false;
   $('calendar').hidden = !ready || !data.airings.length;
@@ -81,15 +95,16 @@ function render() {
   renderPlan();
   renderCharts();
   renderTables();
+  renderScene();
 }
+
+const cleanestAiring = () => data.airings.reduce((a, b) => (a && a.pm <= b.pm ? a : b), undefined);
 
 function renderVerdict() {
   // Headline an opening that is due now; otherwise the cleanest one of the day.
   const due = data.airings.length > 0 && data.airings[0].start - nowMin() <= 15;
-  const next = due ? data.airings[0] : data.airings.reduce((a, b) => (a && a.pm <= b.pm ? a : b), undefined);
+  const next = due ? data.airings[0] : cleanestAiring();
   const worst = data.outdoor.reduce((a, b) => (b.pm > a.pm ? b : a));
-  $('pane').classList.toggle('open', Boolean(next));
-  $('pane').style.setProperty('--haze', Math.min(0.85, (next ?? worst).pm / 220).toFixed(2));
   if (!next) {
     $('headline').textContent = t('keepShut');
     $('duration').textContent = '';
@@ -111,16 +126,103 @@ function renderPlan() {
   $('planSection').hidden = !data.airings.length;
   $('airings').replaceChildren(...data.airings.map((a) => {
     const li = el('li');
-    li.append(
+    const button = el('button');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      seek((a.start - data.outdoor[0].min) / 15);
+      $('pane').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
+    });
+    li.append(button);
+    button.append(
       el('b', `${day(a.start)} ${clock(a.start)}`),
-      el('div', t('minutes', { n: a.minutes })),
+      el('span', t('minutes', { n: a.minutes }), 'long'),
       el('span', t('outside', { temp: a.temp, pm: a.pm })),
     );
     return li;
   }));
 }
 
+// The scene and its controls
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const show = createScene($('pane'));
+const airingAt = (min) => data.airings.find((a) => min >= a.start && min < a.start + a.minutes);
+
+function renderScene() {
+  const i = Math.min(data.outdoor.length - 1, Math.floor(sim.pos));
+  const min = data.outdoor[0].min + sim.pos * 15;
+  const now = data.outdoor[i];
+  const planned = airingAt(min);
+  const open = sim.tapped ?? Boolean(planned);
+  show(min, now.pm, open);
+  markers.forEach((mark) => mark(sim.pos));
+
+  const time = clock(now.min);
+  $('pane').setAttribute('aria-pressed', String(open));
+  $('play').textContent = t(sim.playing ? 'pause' : 'play');
+  $('scrub').max = data.outdoor.length - 1;
+  $('scrub').value = i;
+  $('scrub').setAttribute('aria-valuetext', time);
+  $('simTime').textContent = time;
+  $('simPm').textContent = `PM2.5 ${now.pm}`;
+  // The CO₂ series belongs to the plan, so it does not apply to an opening you are only trying out.
+  $('simCo2').textContent = sim.tapped !== null ? '' : `CO₂ ${data.indoor[i].plan.toLocaleString('en-IN')} ppm`;
+
+  const best = cleanestAiring();
+  let message = t('tryHint');
+  if (planned && open) message = t('tryPlanned');
+  else if (sim.tapped && !best) message = t('tryOnly', { time, pm: now.pm });
+  else if (sim.tapped && now.pm <= best.pm * 1.15) message = t('tryClean', { time, pm: now.pm });
+  else if (sim.tapped) message = t('tryWorse', { time, pm: now.pm, best: clock(best.start), bestPm: best.pm });
+  if (sim.playing) message = planned ? t('tryPlanned') : '';
+  if ($('tryout').textContent !== message) $('tryout').textContent = message;
+}
+
+function pause() {
+  sim.playing = false;
+  cancelAnimationFrame(sim.frame);
+}
+
+function seek(pos) {
+  pause();
+  sim.pos = Math.max(0, Math.min(data.outdoor.length - 1, Math.round(pos)));
+  sim.tapped = null;
+  renderScene();
+}
+
+function play() {
+  const end = data.outdoor.length - 1;
+  if (sim.pos >= end) sim.pos = 0;
+  sim.playing = true;
+  sim.tapped = null;
+  let last = performance.now();
+  const tick = (now) => {
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    // Slow down while the window is open, so each opening can be seen.
+    const speed = airingAt(data.outdoor[0].min + sim.pos * 15) ? 1.4 : 8;
+    sim.pos = Math.min(end, sim.pos + speed * dt);
+    if (sim.pos >= end) sim.playing = false;
+    renderScene();
+    if (sim.playing) sim.frame = requestAnimationFrame(tick);
+  };
+  renderScene();
+  sim.frame = requestAnimationFrame(tick);
+}
+
+$('play').addEventListener('click', () => {
+  if (sim.playing) { pause(); renderScene(); } else play();
+});
+$('scrub').addEventListener('input', () => seek(Number($('scrub').value)));
+$('pane').addEventListener('click', () => {
+  const wasOpen = $('pane').getAttribute('aria-pressed') === 'true';
+  pause();
+  sim.pos = Math.floor(sim.pos);
+  sim.tapped = !wasOpen;
+  renderScene();
+});
+
 function renderCharts() {
+  markers = [];
   const bands = data.airings.map((a) => [a.start, a.start + a.minutes]);
   chart($('pmChart'), {
     title: t('pmChart'), unit: t('pmUnit'), bands,
@@ -134,6 +236,8 @@ function renderCharts() {
       { name: t('shut'), color: 'var(--series-2)', values: data.indoor.map((o) => o.shut) },
     ],
   });
+  drawLines = false;
+  markers.forEach((mark) => mark(sim.pos));
 }
 
 function chart(root, { title, unit, bands, series, extra = () => '' }) {
@@ -171,20 +275,35 @@ function chart(root, { title, unit, bands, series, extra = () => '' }) {
     add('rect', { x: x(a), width: Math.max(3, x(b) - x(a)), y: T, height: H - T - B, fill: 'var(--open)', stroke: 'var(--sun)' });
   }
   for (const s of series) {
-    add('polyline', {
+    const line = add('polyline', {
       points: s.values.map((v, i) => `${x(mins[i]).toFixed(1)},${y(v).toFixed(1)}`).join(' '),
       fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round',
     });
+    if (drawLines) {
+      line.setAttribute('pathLength', 1);
+      line.classList.add('draw');
+      line.addEventListener('animationend', () => { line.classList.remove('draw'); line.removeAttribute('pathLength'); });
+    }
   }
 
+  const marker = add('line', { y1: T, y2: H - B, stroke: 'var(--ink)', 'stroke-width': 2 });
+  markers.push((pos) => {
+    const at = x(mins[0] + pos * 15);
+    marker.setAttribute('x1', at);
+    marker.setAttribute('x2', at);
+  });
   const cross = add('line', { y1: T, y2: H - B, stroke: 'var(--muted)', visibility: 'hidden' });
   const dots = series.map((s) => add('circle', { r: 4.5, fill: s.color, stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' }));
   const tip = el('div', undefined, 'tip');
   tip.hidden = true;
-  const move = (e) => {
+  const indexAt = (e) => {
     const box = svg.getBoundingClientRect();
     const px = ((e.clientX - box.left) / box.width) * W;
-    const i = Math.max(0, Math.min(mins.length - 1, Math.round(((px - L) / (W - L - R)) * (mins.length - 1))));
+    return Math.max(0, Math.min(mins.length - 1, Math.round(((px - L) / (W - L - R)) * (mins.length - 1))));
+  };
+  const move = (e) => {
+    const box = svg.getBoundingClientRect();
+    const i = indexAt(e);
     const cx = x(mins[i]);
     cross.setAttribute('x1', cx);
     cross.setAttribute('x2', cx);
@@ -198,6 +317,7 @@ function chart(root, { title, unit, bands, series, extra = () => '' }) {
   };
   svg.addEventListener('pointermove', move);
   svg.addEventListener('pointerdown', move);
+  svg.addEventListener('click', (e) => seek(indexAt(e)));
   svg.addEventListener('pointerleave', () => {
     tip.hidden = true;
     [cross, ...dots].forEach((n) => n.setAttribute('visibility', 'hidden'));

@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Khidki: when to open your window this winter</title>
+<meta name="description" content="Stuffy room, smoky street? Khidki finds the best time to open your window in winter, for your city and your room.">
+<meta property="og:title" content="Khidki: when to open your window this winter">
+<meta property="og:description" content="The best time to air out your room, from tomorrow's smoke and weather forecast.">
+<meta name="theme-color" content="#173a5e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23173a5e' d='M1 1h14v14H1z'/%3E%3Cpath fill='%23f2a600' d='M3 3h4v10H3zm6 0h4v10H9z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;800&display=swap">
@@ -18,11 +22,21 @@
 <main>
   <p class="lead" data-t="lead"></p>
   <section class="hero">
-    <div class="pane" id="pane" aria-hidden="true">
-      <div class="sky"><i class="sun"></i><i class="haze"></i><i class="roofs"></i></div>
-      <div class="shutter left"></div><div class="shutter right"></div>
+    <div class="scene">
+      <button class="pane" id="pane" type="button" data-label="tryLabel" aria-pressed="false">
+        <span class="sky"><i class="orb"></i><i class="roofs"></i><i class="lights"></i><i class="haze"></i><canvas></canvas></span>
+        <span class="shutter left"></span><span class="shutter right"></span>
+      </button>
+      <div id="player" hidden>
+        <div class="scrub">
+          <button id="play" type="button"></button>
+          <input id="scrub" type="range" min="0" step="1" data-label="scrub">
+        </div>
+        <p class="readout"><b id="simTime"></b> <span id="simPm"></span> <span id="simCo2"></span></p>
+        <p id="tryout" class="tryout" role="status"></p>
+      </div>
     </div>
-    <div>
+    <div class="verdict">
       <div aria-live="polite">
         <p class="where" id="where"></p>
         <h1 id="headline"></h1>

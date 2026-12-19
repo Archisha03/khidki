@@ -10,6 +10,10 @@ Built for Winter Hacks (Bharat Builds Tour), December 2026.
 
 A parent in Delhi, on a December morning. The room has been shut all night and smells stale, so they open the window at 7 am as usual. Khidki tells them whether to wait, until when, and for how long.
 
+## Try it
+
+Press **Play the day** to watch the next 24 hours: the sky, the smoke and the window opening on plan. Drag the slider or click a chart to jump to a time, and tap the window to see what opening it then would let in.
+
 ## The problem
 
 In a north Indian winter, a shut room gets stuffy and an open window lets in smoke. Many homes air out early in the morning, when pollution is often high. In the Delhi forecast for 20 December 2026, outdoor PM2.5 was about 108 µg/m³ from 7 to 8 am and about 60 around 2 pm. An AQI app shows the number. Khidki turns it into a time and a duration for your room.

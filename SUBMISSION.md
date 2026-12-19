@@ -22,9 +22,9 @@ The rules say a feature the video does not show does not count. Show the live AW
 |---|---|---|
 | 0:00 | Your own window, shut | "It's a December morning. This room has been shut all night, so most of us open the window now. But the street is full of smoke. When should I open it?" |
 | 0:15 | Khidki with your city loaded | "Khidki answers that. Tomorrow, this time, this many minutes." Read out the headline and the range below it. |
-| 0:30 | PM2.5 chart, hover the morning and the afternoon | "This is tomorrow's smoke forecast. The yellow bars are when it tells me to open." |
-| 0:50 | CO₂ chart | "It simulates my room. Orange is the window always shut. Blue is the plan." |
-| 1:05 | Change people and window size, tick the asthma box | "The plan changes with the room and who lives in it." |
+| 0:30 | Press Play the day (about 16 seconds), then drag to 8:30 pm and tap the window | "This is my next 24 hours. The window opens when Khidki says to. If I try the evening instead, it tells me how much smokier the air is." |
+| 0:55 | PM2.5 and CO₂ charts | "Here is the smoke forecast, and Khidki simulates my room. Orange is the window always shut. Blue is the plan." |
+| 1:10 | Change people and window size, tick the asthma box | "The plan changes with the room and who lives in it." |
 | 1:20 | Comparison table | "Against opening from 7 to 8, the air I let in is cleaner and the room is fresher. These are estimates. I stress-tested them, and the README shows the results." |
 | 1:35 | Press Add to calendar, switch to Hindi, press the explain button | "Amazon Nova on Bedrock explains it in Hindi. It explains the plan; it doesn't choose it." |
 | 1:50 | AWS console: CloudFormation stack, Lambda, DynamoDB items | "It runs on Lambda and API Gateway, with DynamoDB caching forecasts. One SAM template deploys it all." |
