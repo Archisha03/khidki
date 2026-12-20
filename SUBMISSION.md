@@ -12,7 +12,7 @@
 
 **How far to trust it.** We have not validated it against sensors. We stress-tested it in eight cities: with the room, weights and forecast all wrong at once, the best time stayed within two hours in 70% of trials. The page shows a range of start times where there is one.
 
-**AI tools used.** Claude Code for coding, drafting, recording and editing the demo video. Amazon Nova Lite inside the app.
+**AI tools used.** Claude Code for coding, drafting, recording and editing the demo video. Amazon Nova Lite inside the app. Amazon Polly (Kajal voice) for the voiceover.
 
 **Credits.** The video intro was animated with Claude Code, following the [explainer-engaging](https://github.com/Barty-Bart/motion-graphics) skill by Barty-Bart (MIT). Forecasts are from Open-Meteo and CAMS; the README lists every source.
 
