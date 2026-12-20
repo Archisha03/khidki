@@ -6,6 +6,8 @@
 
 **Live site: https://u4k0l04bqe.execute-api.ap-south-1.amazonaws.com/**
 
+**Demo video (2:29): https://youtu.be/QJt-bNV_Vwg**
+
 Built for Winter Hacks (Bharat Builds Tour), December 2026.
 
 ## Who it is for
