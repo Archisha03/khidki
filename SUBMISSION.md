@@ -18,7 +18,7 @@
 
 ## Video script (2:29)
 
-The times match the rough cut. The numbers are from the clips recorded on 19 December, so read them as written.
+The times match the final video. The numbers are from the clips recorded on 19 December, so read them as written.
 
 | Time | On screen | Say |
 |---|---|---|
@@ -34,6 +34,6 @@ The times match the rough cut. The numbers are from the clips recorded on 19 Dec
 | 1:43 | Calendar, AI, Hindi | "I can add the times to my calendar." |
 | 1:46 |  | "Amazon Nova, on Bedrock, explains the plan in English or Hindi." |
 | 1:55 |  | "It only rewords Khidki's numbers. It never picks the times." |
-| 2:05 | AWS console | "It all runs on AWS. API Gateway and Lambda serve the site and run the model." |
+| 2:05 | How it runs on AWS | "It all runs on AWS. API Gateway and Lambda serve the site and run the model." |
 | 2:13 |  | "DynamoDB caches the forecasts. One SAM template deploys everything." |
 | 2:25 | Ending | "Khidki. Open your window at the right time." |
