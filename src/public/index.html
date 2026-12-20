@@ -15,29 +15,24 @@
 <script type="module" src="/app.js"></script>
 </head>
 <body>
-<canvas id="particles" aria-hidden="true"></canvas>
 <header>
   <p class="brand"><b>Khidki</b> <span lang="hi">खिड़की</span></p>
   <button id="lang" type="button" lang="hi">हिंदी</button>
 </header>
 <main>
   <p class="lead" data-t="lead"></p>
-  <section class="hero" id="hero">
+  <section class="hero">
     <div class="scene">
-      <div class="stage" data-shape="ring">
       <button class="pane" id="pane" type="button" data-label="tryLabel" aria-pressed="false">
         <span class="sky"><i class="orb"></i><i class="roofs"></i><i class="lights"></i><i class="haze"></i><canvas></canvas></span>
         <span class="shutter left"></span><span class="shutter right"></span>
       </button>
-      <span class="sill" aria-hidden="true"><svg viewBox="0 0 64 60" width="64" height="60"><path d="M24 36V20M32 36V12M40 36V22" stroke="#21507f" stroke-width="3" stroke-linecap="round"/><g fill="#f2a600"><circle cx="22" cy="17" r="8"/><circle cx="33" cy="9" r="9"/><circle cx="43" cy="19" r="8"/></g><g fill="#f47230"><circle cx="22" cy="17" r="3"/><circle cx="33" cy="9" r="3.500"/><circle cx="43" cy="19" r="3"/></g><path d="M14 34h36l-5 26H19z" fill="#f47230"/><path d="M11 32h42v8H11z" fill="#f47230"/><path d="M14 40h36" stroke="#14222e" stroke-opacity=".25" stroke-width="2"/></svg></span>
-      </div>
       <div id="player" hidden>
-        <div class="ride">
-          <svg id="hills" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-          <span id="rider" aria-hidden="true"><svg viewBox="0 0 44 44"><g class="rays"></g><circle class="ball" cx="22" cy="22" r="14"/><circle class="eye" cx="17" cy="20" r="1.900"/><circle class="eye" cx="27" cy="20" r="1.900"/><path id="mouth" class="mouth"/></svg></span>
+        <div class="scrub">
+          <button id="play" type="button"></button>
           <input id="scrub" type="range" min="0" step="1" data-label="scrub">
         </div>
-        <div class="readout"><button id="play" class="primary" type="button"></button> <b id="simTime"></b> <span id="simPm"></span> <span id="simCo2"></span></div>
+        <p class="readout"><b id="simTime"></b> <span id="simPm"></span> <span id="simCo2"></span></p>
         <p id="tryout" class="tryout" role="status"></p>
       </div>
     </div>
@@ -58,8 +53,6 @@
     </div>
   </section>
 
-  <div class="room">
-  <div class="slot" data-shape="house" aria-hidden="true"></div>
   <form id="form" autocomplete="off">
     <div class="field city">
       <label for="city" data-t="place"></label>
@@ -68,17 +61,8 @@
       <button id="locate" type="button" class="link" data-t="locate"></button>
       <p id="cityMsg" class="msg" role="status"></p>
     </div>
-    <div class="field"><label for="area" data-t="area"></label><div class="stepper">
-        <button type="button" data-step="-1" data-for="area" data-label="less">−</button>
-        <input id="area" type="number" min="4" max="100" step="1" required>
-        <button type="button" data-step="1" data-for="area" data-label="more">+</button>
-      </div></div>
-    <div class="field"><label for="people" data-t="people"></label><div class="stepper">
-        <button type="button" data-step="-1" data-for="people" data-label="less">−</button>
-        <input id="people" type="number" min="1" max="12" step="1" required>
-        <button type="button" data-step="1" data-for="people" data-label="more">+</button>
-      </div>
-      <div id="crowd" aria-hidden="true"></div></div>
+    <div class="field"><label for="area" data-t="area"></label><input id="area" type="number" min="4" max="100" step="1" required></div>
+    <div class="field"><label for="people" data-t="people"></label><input id="people" type="number" min="1" max="12" step="1" required></div>
     <div class="field wide"><label for="window" data-t="window"></label>
       <select id="window"><option value="0.3" data-t="small"></option><option value="0.6" data-t="medium"></option><option value="1.2" data-t="large"></option></select></div>
     <div class="checks">
@@ -86,22 +70,19 @@
       <label><input id="sensitive" type="checkbox"> <span data-t="sensitive"></span></label>
     </div>
   </form>
-  </div>
 
   <div id="results" hidden>
     <section id="planSection"><h2 data-t="plan"></h2><ol id="airings"></ol></section>
-    <section class="beside"><div><h2 data-t="pmChart"></h2><div class="chart" id="pmChart"></div></div><div class="slot" data-shape="cloud" aria-hidden="true"></div></section>
-    <section class="beside flip">
-      <div class="slot" data-shape="co2" aria-hidden="true"></div>
-      <div><h2 data-t="co2Chart"></h2>
+    <section><h2 data-t="pmChart"></h2><div class="chart" id="pmChart"></div></section>
+    <section>
+      <h2 data-t="co2Chart"></h2>
       <div class="chart" id="co2Chart"></div>
-      <details><summary data-t="table"></summary><div class="scroll"><table id="hourly"></table></div></details></div>
+      <details><summary data-t="table"></summary><div class="scroll"><table id="hourly"></table></div></details>
     </section>
-    <section class="beside">
-      <div><h2 data-t="compare"></h2>
+    <section>
+      <h2 data-t="compare"></h2>
       <div class="scroll"><table id="compare"></table></div>
-      <p class="note" data-t="modelled"></p></div>
-      <div class="slot" data-shape="sun" aria-hidden="true"></div>
+      <p class="note" data-t="modelled"></p>
     </section>
   </div>
   <p class="fire" data-t="fire"></p>

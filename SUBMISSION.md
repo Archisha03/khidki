@@ -8,7 +8,7 @@
 
 **Build.** Khidki takes your city and room and tells you when to open the window and for how long. It simulates CO₂ and PM2.5 in the room every 5 minutes for 24 hours, then searches for the openings that best balance smoke, stuffiness and cold. For Delhi on 20 December, the air let in by its plan averaged 78 µg/m³ of PM2.5, against 108 for opening from 7 to 8 am. Estimated average CO₂ was 2,280 ppm, against 2,760. The page works in English and Hindi and can add the times to your calendar.
 
-**Where AWS fits.** One SAM template deploys everything. API Gateway and Lambda serve the site and run the model. DynamoDB caches forecasts and explanations. Amazon Nova Lite on Bedrock explains the plan in English or Hindi from the computed numbers; it never chooses the times, and replies with numbers that are not in the plan are rejected. If no reply passes, Khidki shows its own wording.
+**Where AWS fits.** One SAM template deploys everything. API Gateway and Lambda serve the site and run the model. DynamoDB caches forecasts and explanations. Amazon Nova Lite on Bedrock explains the plan in English or Hindi from the computed numbers; it never chooses the times, and replies with numbers that are not in the plan are rejected. If no reply passes, Khidki shows its own wording. Nova worked on 19 December, when the video was recorded; AWS has since restricted Bedrock on this account, so the live site currently shows Khidki's own wording.
 
 **How far to trust it.** We have not validated it against sensors. We stress-tested it in eight cities: with the room, weights and forecast all wrong at once, the best time stayed within two hours in 70% of trials. The page shows a range of start times where there is one.
 

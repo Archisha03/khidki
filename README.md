@@ -14,7 +14,7 @@ A parent in Delhi, on a December morning. The room has been shut all night and s
 
 ## Try it
 
-Press **Play the day** to watch the next 24 hours: the sky, the smoke and the window opening on plan. Drag the sun along the smoke or click a chart to jump to a time, and tap the window to see what opening it then would let in.
+Press **Play the day** to watch the next 24 hours: the sky, the smoke and the window opening on plan. Drag the slider or click a chart to jump to a time, and tap the window to see what opening it then would let in.
 
 ## The problem
 

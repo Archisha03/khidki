@@ -1,4 +1,3 @@
-import { createParticles } from './particles.js';
 import { createScene } from './scene.js';
 import { TEXT } from './text.js';
 
@@ -54,7 +53,6 @@ async function load() {
   if (id !== request) return;
   if (next) {
     data = next;
-    renderHills();
     drawLines = true;
     const best = cleanestAiring();
     sim.pos = best ? Math.round((best.start - data.outdoor[0].min) / 15) : 0;
@@ -75,15 +73,9 @@ function render() {
   if (document.activeElement !== $('city')) $('city').value = placeName();
   $('where').textContent = placeName();
 
-  // While a new plan loads, keep the old one on screen, dimmed, so the page does not jump.
-  const refreshing = status === 'loading' && data !== null;
-  $('hero').classList.toggle('busy', refreshing);
-  $('hero').setAttribute('aria-busy', String(status === 'loading'));
-  $('results').classList.toggle('busy', refreshing);
-  if (refreshing) return;
-
   const ready = status === 'ready';
   $('retry').hidden = status !== 'failed';
+  $('results').classList.toggle('busy', !ready);
   $('results').hidden = !data || status === 'failed';
   $('explanation').hidden = true;
   $('player').hidden = !ready;
@@ -141,7 +133,6 @@ function renderPlan() {
       $('pane').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
     });
     li.append(button);
-    tilt(button, button, 9);
     button.append(
       el('b', `${day(a.start)} ${clock(a.start)}`),
       el('span', t('minutes', { n: a.minutes }), 'long'),
@@ -154,67 +145,6 @@ function renderPlan() {
 // The scene and its controls
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const show = createScene($('pane'));
-const setSmoke = createParticles($('particles'), calm);
-const SVG = 'http://www.w3.org/2000/svg';
-const shape = (tag, attrs) => {
-  const n = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  return n;
-};
-
-// The time slider: a sun (or moon) rides over the day's smoke, smiling in clean air.
-const hillY = (pm) => 88 - 46 * (pm / Math.max(120, ...data.outdoor.map((o) => o.pm)));
-
-function renderHills() {
-  const last = data.outdoor.length - 1;
-  const first = data.outdoor[0].min;
-  const line = data.outdoor.map((o, i) => `${((i / last) * 100).toFixed(2)},${hillY(o.pm).toFixed(1)}`).join(' ');
-  $('hills').replaceChildren(
-    ...data.airings.map((a) => shape('rect', { x: ((a.start - first) / 15 / last) * 100, width: (a.minutes / 15 / last) * 100, y: 0, height: 100, class: 'slot-open' })),
-    shape('polygon', { points: `0,100 ${line} 100,100`, class: 'hill' }),
-  );
-}
-
-function renderRider(min) {
-  const last = data.outdoor.length - 1;
-  const at = (pos) => {
-    const i = Math.max(0, Math.min(last, Math.floor(pos)));
-    const next = data.outdoor[Math.min(last, i + 1)].pm;
-    return hillY(data.outdoor[i].pm + (next - data.outdoor[i].pm) * (pos - i));
-  };
-  const hour = (min / 60) % 24;
-  const pm = data.outdoor[Math.min(last, Math.floor(sim.pos))].pm;
-  const curve = Math.max(-5, Math.min(5, (90 - pm) / 10)); // smile below 90, frown above
-  const slope = at(Math.min(last, sim.pos + 2)) - at(Math.max(0, sim.pos - 2));
-  $('rider').style.left = `calc(22px + (100% - 44px) * ${(sim.pos / last).toFixed(4)})`;
-  $('rider').style.top = `${at(sim.pos)}%`;
-  $('rider').style.rotate = `${Math.max(-28, Math.min(28, slope * 1.6)).toFixed(1)}deg`;
-  $('rider').classList.toggle('moon', hour < 6.8 || hour > 17.8);
-  $('mouth').setAttribute('d', `M16 ${27 - curve / 4}Q22 ${27 + curve} 28 ${27 - curve / 4}`);
-}
-for (let i = 0; i < 8; i++) {
-  document.querySelector('#rider .rays').append(shape('rect', { x: 20.5, y: 0.5, width: 3, height: 5, rx: 1.5, transform: `rotate(${i * 45} 22 22)` }));
-}
-
-// Tilt towards the pointer. Touch and reduced motion keep things level.
-function tilt(node, area, strength) {
-  area.addEventListener('pointermove', (e) => {
-    if (calm.matches || e.pointerType === 'touch') return;
-    const b = node.getBoundingClientRect();
-    const f = (v, size) => Math.max(-1, Math.min(1, (v / size - 0.5) * 2));
-    node.style.setProperty('--ry', (f(e.clientX - b.left, b.width) * strength).toFixed(2));
-    node.style.setProperty('--rx', (-f(e.clientY - b.top, b.height) * strength).toFixed(2));
-  });
-  area.addEventListener('pointerleave', () => { node.style.removeProperty('--ry'); node.style.removeProperty('--rx'); });
-}
-tilt($('pane'), $('hero'), 16);
-
-function renderCrowd() {
-  const crowd = $('crowd');
-  const count = Math.max(0, Math.min(12, Number($('people').value) || 0));
-  while (crowd.children.length > count) crowd.lastChild.remove();
-  while (crowd.children.length < count) crowd.append(el('i'));
-}
 const airingAt = (min) => data.airings.find((a) => min >= a.start && min < a.start + a.minutes);
 
 function renderScene() {
@@ -224,8 +154,6 @@ function renderScene() {
   const planned = airingAt(min);
   const open = sim.tapped ?? Boolean(planned);
   show(min, now.pm, open);
-  setSmoke(now.pm);
-  renderRider(min);
   markers.forEach((mark) => mark(sim.pos));
 
   const time = clock(now.min);
@@ -578,20 +506,6 @@ for (const id of ['area', 'people', 'window', 'purifier', 'sensitive']) {
     load();
   });
 }
-// The − and + buttons wait for a pause in clicking before asking for a new plan.
-let stepping;
-document.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => {
-  const input = $(button.dataset.for);
-  if (Number(button.dataset.step) > 0) input.stepUp(); else input.stepDown();
-  input.classList.remove('pop');
-  void input.offsetWidth; // restart the animation
-  input.classList.add('pop');
-  renderCrowd();
-  clearTimeout(stepping);
-  stepping = setTimeout(() => input.dispatchEvent(new Event('change')), 350);
-}));
-$('people').addEventListener('input', renderCrowd);
-renderCrowd();
 $('form').addEventListener('submit', (e) => e.preventDefault());
 $('lang').addEventListener('click', () => { state.lang = state.lang === 'en' ? 'hi' : 'en'; save(); render(); });
 $('calendar').addEventListener('click', downloadCalendar);
